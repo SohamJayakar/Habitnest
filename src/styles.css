@@ -176,7 +176,8 @@ kbd { width: 19px; height: 19px; display: grid; place-items: center; border-radi
 .row.drag { opacity: .4; }
 .row.new { background: #1f4a39; animation: in .5s; }
 @keyframes in { from { transform: translateY(16px); opacity: 0; } }
-.row .grip { justify-self: center; color: var(--muted); cursor: grab; }
+.row .grip { justify-self: center; color: var(--muted); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.row.drag .grip { cursor: grabbing; }
 .row .ico { width: 40px; height: 40px; }
 .row b { display: block; font-size: 14px; }
 .row small { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
