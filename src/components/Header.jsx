@@ -52,8 +52,12 @@ export default function Header({ view, onView, habits, onAccent, onReset, onClea
           ))}
           {menu === 'settings' && (
             <>
-              <button onClick={() => pick(onReset)}><Icon name="rotate-ccw" />Reset sample data</button>
-              <button onClick={() => pick(onClear)}><Icon name="x" />Clear all history</button>
+              <button onClick={() => {
+                if (window.confirm('Reset sample data? This replaces all habits and history with the original sample data.')) pick(onReset);
+              }}><Icon name="rotate-ccw" />Reset sample data</button>
+              <button onClick={() => {
+                if (window.confirm('Clear all history? This permanently removes every habit check-in and restarts tracking today.')) pick(onClear);
+              }}><Icon name="x" />Clear all history</button>
             </>
           )}
         </div>
