@@ -12,18 +12,6 @@ import { confetti } from './lib/confetti.js';
 
 const VIEWS = ['today', 'habits', 'year', 'insights'];
 
-/** Scales the fixed 1280×800 design to fit the window. */
-function useScale() {
-  const fit = () => Math.min(window.innerWidth / 1280, window.innerHeight / 800);
-  const [scale, setScale] = useState(fit);
-  useEffect(() => {
-    const onResize = () => setScale(fit());
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
-  return scale;
-}
-
 function useMidnightRefresh() {
   useEffect(() => {
     let timeout;
@@ -90,7 +78,6 @@ export default function App() {
   const [date, setDate] = useState(TODAY);
   const [toast, setToast] = useState({ title: '', text: '', show: false });
   const timer = useRef(null);
-  const scale = useScale();
   const { habits, accent } = store;
   useKeyboard(setView);
   useMidnightRefresh();
@@ -129,12 +116,12 @@ export default function App() {
   };
 
   return (
-    <div id="stage" style={{ transform: `translate(-50%,-50%) scale(${scale})` }}>
+    <div id="stage">
       <Header view={view} onView={setView} habits={habits}
         onAccent={(a) => setStore((s) => ({ ...s, accent: a }))}
         onReset={() => setStore({ ...seed(), hasStarted: true })}
         onClear={() => setHabits(habits.map((h) => ({ ...h, log: {}, since: key(TODAY) })))} />
-      <main>
+      <main className="app-main">
         {!store.hasStarted ? (
           <section className="onboarding">
             <div className="onboarding-icon"><Icon name="sparkles" /></div>
