@@ -371,6 +371,15 @@ kbd { width: 19px; height: 19px; display: grid; place-items: center; border-radi
   .insights-bottom { grid-template-columns: minmax(0, 1fr); }
 }
 
+@media (min-width: 681px) and (max-width: 1100px) {
+  .today-layout, .habits-view, .year-layout { grid-template-columns: minmax(0, 1fr); }
+  .habit-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .today-sidebar { grid-template-columns: minmax(0, 1fr); }
+  .today-summary { min-height: 220px; flex-direction: row; justify-content: space-around; }
+  .today-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .insights-bottom { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (max-width: 680px) {
   header { grid-template-columns: 1fr auto; gap: 10px 12px; padding: 10px 12px; }
   nav { position: fixed; z-index: 30; right: 0; bottom: 0; left: 0; grid-column: 1 / -1; grid-row: 2; justify-self: stretch; justify-content: space-between; padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; background: #222224f2; box-shadow: 0 -8px 28px #0005; backdrop-filter: blur(16px); }
