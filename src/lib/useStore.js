@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
-import { seed } from './habits.js';
-
 const STORAGE_KEY = 'habitnest-v1';
 
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (Array.isArray(saved?.habits)) return saved;
+    if (Array.isArray(saved?.habits)) {
+      return { ...saved, hasStarted: Boolean(saved.hasStarted || saved.habits.length > 0) };
+    }
   } catch {
-    /* storage unavailable: use sample data */
+    /* storage unavailable: start with an empty tracker */
   }
-  return seed();
+  return { habits: [], accent: 'lime', hasStarted: false };
 }
 
 export function useStore() {

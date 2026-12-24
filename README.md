@@ -24,7 +24,7 @@ src/
 ```
 
 ## Notes
-- The first run creates made-up sample history ending today.
+- The first run starts with an empty tracker; sample data is optional.
 - Changes are saved in the browser (localStorage).
 - The layout is a 1280×800 desktop screen scaled to fit the window. It is not a phone layout.
 - Fonts: Gabarito, Hanken Grotesk, DM Mono (SIL OFL). Icons: Lucide (ISC).
