@@ -7,7 +7,7 @@ const PICK = ['sunrise', 'brain', 'activity', 'droplets', 'book-open', 'language
 const IDEAS = [['Stretch', 'sparkles', 'mint'], ['Walk 8,000 steps', 'footprints', 'lime'], ['No phone in bed', 'smartphone', 'violet'], ['Strength training', 'dumbbell', 'coral'], ['Eat a vegetable', 'salad', 'lime'], ['Practise guitar', 'guitar', 'amber']];
 const BLANK = { name: '', type: 'yes', goal: 1, time: 'Any time', icon: 'sparkles', color: 'lime', days: [0, 1, 2, 3, 4, 5, 6] };
 
-function HabitList({ habits, newId, onReorder, onDelete, onNew }) {
+function HabitList({ habits, newId, onReorder, onDelete, onEdit, onNew }) {
   const [dragId, setDragId] = useState(null);
   const rows = useRef(null);
 
@@ -45,10 +45,11 @@ function HabitList({ habits, newId, onReorder, onDelete, onNew }) {
               onDragEnd={() => setDragId(null)}>
               <span className="grip"><Icon name="grip-vertical" /></span>
               <div className="ico"><Icon name={h.icon} /></div>
-              <div>
+              <button className="row-edit" title={`Edit ${h.name}`} onClick={() => onEdit(h)}>
                 <b>{h.name}</b>
                 <small>{h.type === 'yes' ? 'once' : `${h.goal} ${h.unit}`} · {h.time.toLowerCase()} · since {short(fromKey(h.since))}</small>
-              </div>
+                <Icon name="pen-line" />
+              </button>
               <div className="dots">{[...'MTWTFSS'].map((c, i) => <i key={i} className={h.days.includes(i) ? 'y' : ''}>{c}</i>)}</div>
               <div className="spark">{Array.from({ length: 30 }, (_, i) => <i key={i} className={isDone(h, day(TODAY, i - 29)) ? 'y' : ''} />)}</div>
               <div className="rate">{last30.total ? <>{last30.pct}<small>%</small></> : '–'}</div>
@@ -70,14 +71,25 @@ function Segmented({ x, y, w, h, options, value, onPick, wrap }) {
   );
 }
 
-function HabitForm({ inputRef, onAdd }) {
+function HabitForm({ inputRef, editingHabit, onSubmit, onCancel }) {
   const [form, setForm] = useState(BLANK);
+  useEffect(() => {
+    setForm(editingHabit ? {
+      name: editingHabit.name,
+      type: editingHabit.type,
+      goal: editingHabit.goal,
+      time: editingHabit.time,
+      icon: editingHabit.icon,
+      color: editingHabit.color,
+      days: [...editingHabit.days],
+    } : BLANK);
+  }, [editingHabit]);
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
   const color = COLORS[form.color];
   const dayName = form.days.length === 7 || ['01234', '56'].includes(form.days.join('')) ? daysLabel(form.days) : `${form.days.length} a week`;
 
   const submit = () => {
-    if (onAdd(form)) setForm(BLANK);
+    if (onSubmit(form)) setForm(BLANK);
     else inputRef.current.focus();
   };
   const toggleDay = (i) => {
@@ -88,7 +100,8 @@ function HabitForm({ inputRef, onAdd }) {
 
   return (
     <Card x={857} y={64} w={398} h={679}>
-      <At x={18} y={14} className="hn" style={{ fontSize: 19 }}>New habit</At>
+      <At x={18} y={14} className="hn" style={{ fontSize: 19 }}>{editingHabit ? 'Edit habit' : 'New habit'}</At>
+      {editingHabit && <button className="form-cancel label" onClick={onCancel}>Cancel</button>}
       <div className="preview" style={{ '--c': color }}>
         <div className="ico"><Icon name={form.icon} /></div>
         <div className="meta">{form.time} · {dayName}</div>
@@ -135,36 +148,51 @@ function HabitForm({ inputRef, onAdd }) {
       <div className="days" style={{ '--c': color }}>
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((t, i) => <button key={t} className={form.days.includes(i) ? 'on' : ''} onClick={() => toggleDay(i)}>{t}</button>)}
       </div>
-      <button className="abs" onClick={submit} style={{ left: 18, width: 361, top: 615, height: 45, borderRadius: 23, background: '#fff', color: 'var(--ink)', fontWeight: 700, fontSize: 14 }}>Add habit</button>
+      <button className="abs" onClick={submit} style={{ left: 18, width: 361, top: 615, height: 45, borderRadius: 23, background: '#fff', color: 'var(--ink)', fontWeight: 700, fontSize: 14 }}>{editingHabit ? 'Save changes' : 'Add habit'}</button>
     </Card>
   );
 }
 
 export default function Habits({ habits, onHabits, notify }) {
   const [newId, setNewId] = useState(null);
+  const [editingId, setEditingId] = useState(null);
   const input = useRef(null);
+  const editingHabit = habits.find((h) => h.id === editingId) || null;
 
-  const add = (form) => {
+  const submit = (form) => {
     const name = form.name.trim();
     if (!name) {
       notify('Name it first', 'Give the habit a name');
       return false;
     }
-    const id = `h${Date.now()}`;
     const unit = form.type === 'min' ? 'min' : form.type === 'count' ? 'times' : '';
+    if (editingHabit) {
+      onHabits(habits.map((habit) => habit.id === editingHabit.id
+        ? { ...habit, ...form, name, unit }
+        : habit));
+      setEditingId(null);
+      notify('Habit updated', name);
+      return true;
+    }
+    const id = `h${Date.now()}`;
     onHabits([...habits, { ...form, name, id, unit, since: key(TODAY), log: {} }]);
     setNewId(id);
     notify('Habit added', `${name} starts today`);
     return true;
   };
   const remove = (habit) => {
-    if (window.confirm(`Delete "${habit.name}" and its history?`)) onHabits(habits.filter((h) => h.id !== habit.id));
+    if (window.confirm(`Delete "${habit.name}" and its history?`)) {
+      onHabits(habits.filter((h) => h.id !== habit.id));
+      if (editingId === habit.id) setEditingId(null);
+    }
   };
 
   return (
     <>
-      <HabitList habits={habits} newId={newId} onReorder={onHabits} onDelete={remove} onNew={() => input.current.focus()} />
-      <HabitForm inputRef={input} onAdd={add} />
+      <HabitList habits={habits} newId={newId} onReorder={onHabits} onDelete={remove}
+        onEdit={(habit) => { setEditingId(habit.id); input.current.focus(); }}
+        onNew={() => { setEditingId(null); input.current.focus(); }} />
+      <HabitForm inputRef={input} editingHabit={editingHabit} onSubmit={submit} onCancel={() => setEditingId(null)} />
     </>
   );
 }
