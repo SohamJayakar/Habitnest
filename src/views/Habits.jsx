@@ -10,23 +10,45 @@ const BLANK = { name: '', type: 'yes', goal: 1, time: 'Any time', icon: 'sparkle
 function HabitList({ habits, newId, onReorder, onDelete, onEdit, onNew }) {
   const [dragId, setDragId] = useState(null);
   const rows = useRef(null);
+  const activePointer = useRef(null);
 
   useEffect(() => {
     if (newId && rows.current) rows.current.scrollTop = rows.current.scrollHeight;
   }, [newId]);
 
-  const dragOver = (e, overId) => {
-    if (!dragId) return;
-    e.preventDefault();
-    if (overId === dragId) return;
-    const from = habits.findIndex((h) => h.id === dragId);
+  const moveDraggedHabit = (overRow, clientY) => {
+    const active = activePointer.current;
+    const overId = overRow.dataset.habitId;
+    if (!active || !overId || overId === active.id) return;
+    const from = habits.findIndex((h) => h.id === active.id);
     const to = habits.findIndex((h) => h.id === overId);
-    const box = e.currentTarget.getBoundingClientRect();
-    const after = e.clientY > box.top + box.height / 2;
+    if (from < 0 || to < 0) return;
+    const box = overRow.getBoundingClientRect();
+    const after = clientY > box.top + box.height / 2;
     if ((from < to && !after) || (from > to && after)) return;
     const next = [...habits];
     next.splice(to, 0, ...next.splice(from, 1));
     onReorder(next);
+  };
+
+  const startPointerDrag = (e, id) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    activePointer.current = { id, pointerId: e.pointerId };
+    rows.current?.setPointerCapture(e.pointerId);
+    setDragId(id);
+  };
+
+  const movePointerDrag = (e) => {
+    if (activePointer.current?.pointerId !== e.pointerId) return;
+    const target = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-habit-id]');
+    if (target && rows.current?.contains(target)) moveDraggedHabit(target, e.clientY);
+  };
+
+  const endPointerDrag = (e) => {
+    if (activePointer.current?.pointerId !== e.pointerId) return;
+    activePointer.current = null;
+    setDragId(null);
   };
 
   return (
@@ -42,15 +64,19 @@ function HabitList({ habits, newId, onReorder, onDelete, onEdit, onNew }) {
         <div className="habit-table-head label">
           <span>Habit</span><span>Days</span><span>Last 30 days</span><span>Rate</span><span>Streak</span>
         </div>
-        <div className="habit-rows" ref={rows}>
+        <div className="habit-rows" ref={rows}
+          onPointerMove={movePointerDrag}
+          onPointerUp={endPointerDrag}
+          onPointerCancel={endPointerDrag}
+          onLostPointerCapture={endPointerDrag}>
           {habits.map((h) => {
             const last30 = range([h], day(TODAY, -29), TODAY);
             return (
-              <div key={h.id} draggable className={`row ${newId === h.id ? 'new' : ''} ${dragId === h.id ? 'drag' : ''}`} style={{ '--c': COLORS[h.color] }}
-                onDragStart={(e) => { e.dataTransfer.setData('text', ''); setDragId(h.id); }}
-                onDragOver={(e) => dragOver(e, h.id)}
-                onDragEnd={() => setDragId(null)}>
-                <span className="grip" aria-label="Drag to reorder"><Icon name="grip-vertical" /></span>
+              <div key={h.id} data-habit-id={h.id} className={`row ${newId === h.id ? 'new' : ''} ${dragId === h.id ? 'drag' : ''}`} style={{ '--c': COLORS[h.color] }}>
+                <span className="grip" aria-label="Drag to reorder"
+                  onPointerDown={(e) => startPointerDrag(e, h.id)}>
+                  <Icon name="grip-vertical" />
+                </span>
                 <div className="ico"><Icon name={h.icon} /></div>
                 <button className="row-edit" title={`Edit ${h.name}`} onClick={() => onEdit(h)}>
                   <b>{h.name}</b>
