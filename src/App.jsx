@@ -24,6 +24,34 @@ function useScale() {
   return scale;
 }
 
+function useMidnightRefresh() {
+  useEffect(() => {
+    let timeout;
+    const refresh = () => {
+      window.clearTimeout(timeout);
+      if (key(new Date()) !== key(TODAY)) {
+        window.location.reload();
+        return;
+      }
+      const now = new Date();
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      timeout = window.setTimeout(refresh, midnight.getTime() - now.getTime());
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+
+    refresh();
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.clearTimeout(timeout);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, []);
+}
+
 /** 1–4 switches views; arrow keys move focus to the nearest control. */
 function useKeyboard(setView) {
   useEffect(() => {
@@ -65,6 +93,7 @@ export default function App() {
   const scale = useScale();
   const { habits, accent } = store;
   useKeyboard(setView);
+  useMidnightRefresh();
 
   const notify = useCallback((title, text) => {
     clearTimeout(timer.current);
