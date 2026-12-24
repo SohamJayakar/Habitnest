@@ -4,19 +4,6 @@ export function Icon({ name, style }) {
   return <svg className="i" style={style} viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: ICONS[name] }} />;
 }
 
-export function Card({ x, y, w, h, children }) {
-  return <section className="card" style={{ left: x, top: y, width: w, height: h }}>{children}</section>;
-}
-
-/** Absolutely positioned block, used to match the 1280×800 design. */
-export function At({ x, y, className = '', style, children, ...rest }) {
-  return (
-    <div className={`abs ${className}`} style={{ left: x, top: y, ...style }} {...rest}>
-      {children}
-    </div>
-  );
-}
-
 export function Streak({ value, ...rest }) {
   return (
     <div className="streak" {...rest}>
