@@ -24,6 +24,34 @@ function useScale() {
   return scale;
 }
 
+function useMidnightRefresh() {
+  useEffect(() => {
+    let timeout;
+    const refresh = () => {
+      window.clearTimeout(timeout);
+      if (key(new Date()) !== key(TODAY)) {
+        window.location.reload();
+        return;
+      }
+      const now = new Date();
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      timeout = window.setTimeout(refresh, midnight.getTime() - now.getTime());
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+
+    refresh();
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.clearTimeout(timeout);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, []);
+}
+
 /** 1–4 switches views; arrow keys move focus to the nearest control. */
 function useKeyboard(setView) {
   useEffect(() => {
@@ -65,6 +93,7 @@ export default function App() {
   const scale = useScale();
   const { habits, accent } = store;
   useKeyboard(setView);
+  useMidnightRefresh();
 
   const notify = useCallback((title, text) => {
     clearTimeout(timer.current);
@@ -72,7 +101,11 @@ export default function App() {
     timer.current = setTimeout(() => setToast((t) => ({ ...t, show: false })), 2600);
   }, []);
 
-  const setHabits = (next) => setStore((s) => ({ ...s, habits: next }));
+  const setHabits = (next) => setStore((s) => ({ ...s, habits: next, hasStarted: s.hasStarted || next.length > 0 }));
+  const startFresh = () => {
+    setStore((s) => ({ ...s, hasStarted: true }));
+    setView('habits');
+  };
 
   const setValue = (id, value) => {
     const next = habits.map((h) => {
@@ -99,17 +132,33 @@ export default function App() {
     <div id="stage" style={{ transform: `translate(-50%,-50%) scale(${scale})` }}>
       <Header view={view} onView={setView} habits={habits}
         onAccent={(a) => setStore((s) => ({ ...s, accent: a }))}
-        onReset={() => setStore(seed())}
+        onReset={() => setStore({ ...seed(), hasStarted: true })}
         onClear={() => setHabits(habits.map((h) => ({ ...h, log: {}, since: key(TODAY) })))} />
       <main>
-        {view === 'today' && <Today habits={habits} date={date} onDate={setDate} onChange={setValue} onNew={() => setView('habits')} />}
-        {view === 'habits' && <Habits habits={habits} onHabits={setHabits} notify={notify} />}
-        {view === 'year' && <Year habits={habits} accent={accent} onOpen={openDay} />}
-        {view === 'insights' && <Insights habits={habits} accent={accent} />}
+        {!store.hasStarted ? (
+          <section className="onboarding">
+            <div className="onboarding-icon"><Icon name="sparkles" /></div>
+            <div className="label">A little progress, every day</div>
+            <h1>Make room for a new habit.</h1>
+            <p>Start with a blank tracker and build your own routine, or explore Habitnest with clearly labeled sample data.</p>
+            <div className="onboarding-actions">
+              <button className="onboarding-primary" onClick={startFresh}><Icon name="plus" />Create your first habit</button>
+              <button className="onboarding-secondary" onClick={() => setStore({ ...seed(), hasStarted: true })}>Explore with sample data</button>
+            </div>
+            <div className="onboarding-note">Your habits and check-ins are saved in this browser.</div>
+          </section>
+        ) : (
+          <>
+            {view === 'today' && <Today habits={habits} date={date} onDate={setDate} onChange={setValue} onNew={() => setView('habits')} />}
+            {view === 'habits' && <Habits habits={habits} onHabits={setHabits} notify={notify} />}
+            {view === 'year' && <Year habits={habits} accent={accent} onOpen={openDay} />}
+            {view === 'insights' && <Insights habits={habits} accent={accent} />}
+          </>
+        )}
       </main>
       <footer>
         <div className="keys"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd><span>MOVE</span><kbd>↵</kbd><span>SELECT</span><kbd>1</kbd><span>–</span><kbd>4</kbd><span>VIEWS</span></div>
-        <div>Sample data for a made-up person · changes are saved in this browser</div>
+        <div>Your habits are saved in this browser</div>
       </footer>
       <div id="toast" className={toast.show ? 'show' : ''} role="status">
         <i><Icon name="check" /></i><b>{toast.title}</b>{toast.text}

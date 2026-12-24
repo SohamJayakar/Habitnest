@@ -31,6 +31,16 @@ footer{position:absolute;left:0;right:0;bottom:0;height:39px;border-top:1px soli
 .keys{display:flex;gap:6px;align-items:center}
 .keys span{margin:0 8px 0 2px}
 kbd{font:10px var(--mono);width:19px;height:19px;border-radius:6px;background:#242427;display:grid;place-items:center}
+.onboarding{position:absolute;left:50%;top:50%;width:560px;min-height:390px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:42px 54px;text-align:center;border:1px solid var(--line);border-radius:26px;background:color-mix(in srgb,var(--card) 94%,transparent);box-shadow:0 24px 80px #0005}
+.onboarding-icon{width:48px;height:48px;margin-bottom:23px;border-radius:16px;background:#2c3025;color:var(--accent);display:grid;place-items:center}
+.onboarding-icon svg.i{width:24px;height:24px}
+.onboarding h1{margin-top:12px;font-size:34px}
+.onboarding p{max-width:410px;margin-top:12px;color:var(--muted);font-size:14px;line-height:1.6}
+.onboarding-actions{width:100%;margin-top:28px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.onboarding-actions button{width:100%;height:46px;border-radius:24px;display:flex;align-items:center;justify-content:center;gap:9px;font-weight:700}
+.onboarding-primary{background:#fff;color:var(--ink)}
+.onboarding-secondary{color:var(--text);background:var(--soft)}
+.onboarding-note{margin-top:19px;color:var(--muted);font-size:11px}
 
 /* today */
 .weekday{position:absolute;top:84px;width:41px;height:65px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:10px;font:500 9px var(--mono);color:var(--muted)}
@@ -94,6 +104,10 @@ kbd{font:10px var(--mono);width:19px;height:19px;border-radius:6px;background:#2
 .row .grip{justify-self:center;margin-left:10px;color:var(--muted);cursor:grab}
 .row .ico{width:40px;height:40px}
 .row b{display:block;font-size:14px}.row small{color:var(--muted);font-size:11px;white-space:nowrap}
+.row-edit{position:relative;min-width:0;text-align:left;overflow:hidden}
+.row-edit b,.row-edit small{overflow:hidden;text-overflow:ellipsis}
+.row-edit svg.i{position:absolute;right:7px;top:4px;width:13px;height:13px;color:var(--muted);opacity:0}
+.row-edit:hover svg.i,.row-edit:focus-visible svg.i{opacity:1}
 .dots{display:flex;gap:4px}
 .dots i{width:18px;height:18px;border-radius:50%;border:1px solid #444448;display:grid;place-items:center;font:700 8px var(--body);font-style:normal;color:var(--muted)}
 .dots i.y{background:var(--c);border-color:var(--c);color:var(--ink)}
@@ -110,6 +124,8 @@ kbd{font:10px var(--mono);width:19px;height:19px;border-radius:6px;background:#2
 .preview .meta{top:88px;color:#0009;left:17px}.preview h3{left:17px;top:106px;font:700 19px var(--head);width:140px;overflow:hidden;white-space:nowrap}
 .preview .tick{background:var(--ink);color:var(--c)}
 .field{position:absolute;left:199px;top:49px;width:180px;height:43px;border-radius:13px;background:#252528;border:1px solid #38383c;padding:0 13px;font-size:14px}
+.form-cancel{position:absolute;right:18px;top:19px;padding:5px 8px}
+.form-cancel:hover{color:var(--text)}
 .seg{position:absolute;display:flex;padding:4px;border-radius:15px;background:#252528}
 .seg button{flex:1;padding:0;font-size:11.5px;border-radius:11px}
 .seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:0 0 50%;height:28px}
