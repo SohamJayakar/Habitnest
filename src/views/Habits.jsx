@@ -110,7 +110,7 @@ function HabitForm({ inputRef, editingHabit, onSubmit, onCancel }) {
     <section className="card habit-form-card">
       <div className="section-heading">
         <h2>{editingHabit ? 'Edit habit' : 'New habit'}</h2>
-        {editingHabit && <button className="form-cancel label" onClick={onCancel}>Cancel</button>}
+        <button className="form-cancel label" onClick={onCancel}>Cancel</button>
       </div>
       <div className="habit-form-content">
         <div className="habit-form-top">
@@ -182,8 +182,13 @@ function HabitForm({ inputRef, editingHabit, onSubmit, onCancel }) {
 export default function Habits({ habits, onHabits, notify }) {
   const [newId, setNewId] = useState(null);
   const [editingId, setEditingId] = useState(null);
+  const [isFormOpen, setIsFormOpen] = useState(habits.length === 0);
   const input = useRef(null);
   const editingHabit = habits.find((h) => h.id === editingId) || null;
+
+  useEffect(() => {
+    if (isFormOpen) input.current?.focus();
+  }, [isFormOpen]);
 
   const submit = (form) => {
     const name = form.name.trim();
@@ -197,12 +202,14 @@ export default function Habits({ habits, onHabits, notify }) {
         ? { ...habit, ...form, name, unit }
         : habit));
       setEditingId(null);
+      setIsFormOpen(false);
       notify('Habit updated', name);
       return true;
     }
     const id = `h${Date.now()}`;
     onHabits([...habits, { ...form, name, id, unit, since: key(TODAY), log: {} }]);
     setNewId(id);
+    setIsFormOpen(false);
     notify('Habit added', `${name} starts today`);
     return true;
   };
@@ -214,11 +221,13 @@ export default function Habits({ habits, onHabits, notify }) {
   };
 
   return (
-    <section className="view habits-view">
+    <section className={`view habits-view ${isFormOpen ? 'form-open' : ''}`}>
       <HabitList habits={habits} newId={newId} onReorder={onHabits} onDelete={remove}
-        onEdit={(habit) => { setEditingId(habit.id); input.current.focus(); }}
-        onNew={() => { setEditingId(null); input.current.focus(); }} />
-      <HabitForm inputRef={input} editingHabit={editingHabit} onSubmit={submit} onCancel={() => setEditingId(null)} />
+        onEdit={(habit) => { setEditingId(habit.id); setIsFormOpen(true); }}
+        onNew={() => { setEditingId(null); setIsFormOpen(true); }} />
+      {isFormOpen && <button className="sheet-backdrop" aria-label="Close habit form" onClick={() => { setEditingId(null); setIsFormOpen(false); }} />}
+      <HabitForm inputRef={input} editingHabit={editingHabit} onSubmit={submit}
+        onCancel={() => { setEditingId(null); setIsFormOpen(false); }} />
     </section>
   );
 }
