@@ -1,5 +1,5 @@
 import HabitCard from '../components/HabitCard.jsx';
-import { Icon, Ring, Streak } from '../components/ui.jsx';
+import { CountUp, Icon, Ring, Streak } from '../components/ui.jsx';
 import { DAYS, MONTHS, TODAY, day, isoWeek, key, short, weekday, weekOffset } from '../lib/dates.js';
 import { COLORS, checkins, dueOn, isDone, perfectCount, perfectRun } from '../lib/habits.js';
 
@@ -43,14 +43,18 @@ function TodayRing({ due, date }) {
           {due.map((h, i) => {
             const on = isDone(h, date);
             return (
-              <circle key={h.id} cx="105" cy="105" r={r} stroke={on ? COLORS[h.color] : '#343437'}
-                strokeDasharray={`${Math.max(segment - 22, 4)} ${c}`} strokeDashoffset={-i * segment - 11} transform="rotate(-90 105 105)"
-                style={on ? { filter: `drop-shadow(0 0 7px ${COLORS[h.color]}99)` } : undefined} />
+              <g key={h.id} transform="rotate(-90 105 105)">
+                <circle className="today-ring-track" cx="105" cy="105" r={r} stroke="#343437"
+                  strokeDasharray={`${Math.max(segment - 22, 4)} ${c}`} strokeDashoffset={-i * segment - 11} />
+                <circle className="today-ring-progress" cx="105" cy="105" r={r} stroke={COLORS[h.color]}
+                  strokeDasharray={`${on ? Math.max(segment - 22, 4) : 0} ${c}`} strokeDashoffset={-i * segment - 11}
+                  style={on ? { filter: `drop-shadow(0 0 7px ${COLORS[h.color]}99)` } : undefined} />
+              </g>
             );
           })}
         </svg>
         <div className="today-ring-count">
-          <div><span className="num">{done}</span><span className="num total">/{due.length}</span></div>
+          <div><CountUp className="num" value={done} /><span className="num total">/<CountUp value={due.length} /></span></div>
           <span className="label">{due.length > 0 && done === due.length ? 'Perfect day' : `Done ${key(date) === key(TODAY) ? 'today' : short(date)}`}</span>
         </div>
       </div>
@@ -72,20 +76,20 @@ function Stats({ habits }) {
       <section className="card streak-stat">
         <div className="stat-icon"><Icon name="flame" style={{ width: 30, height: 30, color: '#ff7a45', fill: '#ff9b45' }} /></div>
         <div className="streak-stat-copy">
-          <div className="streak-stat-value"><span className="num">{run}</span><span>perfect days<br />in a row</span></div>
+          <div className="streak-stat-value"><CountUp className="num" value={run} /><span>perfect days<br />in a row</span></div>
           <div className="label">{run >= 3 ? 'Keep the run going' : 'Start a new run'}</div>
         </div>
       </section>
       <section className="card level-stat">
         <div className="stat-topline"><span className="label">Level</span><span className="label">{points.toLocaleString('en-US')} points</span></div>
-        <div className="stat-topline"><span className="num level-value">{level}</span><span className="num points-value">{points.toLocaleString('en-US')}</span></div>
+        <div className="stat-topline"><CountUp className="num level-value" value={level} /><CountUp className="num points-value" value={points} /></div>
         <div className="bar"><i style={{ width: `${(points % 1000) / 10}%` }} /></div>
         <div className="label">{(1000 - (points % 1000)).toLocaleString('en-US')} points to level {level + 1}</div>
       </section>
       <section className="card milestone-stat">
         <div className="stat-icon small"><Icon name="medal" /></div>
         <div className="milestone-copy">
-          <div className="stat-topline"><b>{goal} perfect days</b><span className="label">{Math.max(goal - perfect, 0)} to go</span></div>
+          <div className="stat-topline"><b><CountUp value={goal} /> perfect days</b><span className="label"><CountUp value={Math.max(goal - perfect, 0)} /> to go</span></div>
           <div className="bar" style={{ '--c': COLORS.amber }}><i style={{ width: `${Math.min((perfect / goal) * 100, 100)}%` }} /></div>
         </div>
       </section>

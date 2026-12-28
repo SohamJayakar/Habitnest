@@ -29,10 +29,36 @@ svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-widt
 .label { color: var(--muted); font: 500 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
 h1, h2, .num, .hn { font-family: var(--head); font-weight: 700; letter-spacing: -.01em; }
 .card { min-width: 0; border: 1px solid var(--line); border-radius: 22px; background: var(--card); }
-.app-main { width: min(100%, 1600px); min-height: 0; display: grid; margin: 0 auto; padding: 18px 24px 24px; flex: 1; }
+.count-up { font-variant-numeric: tabular-nums; }
+.app-main { width: min(100%, 1600px); min-height: 0; display: grid; margin: 0 auto; padding: 18px 24px 24px; flex: 1; view-transition-name: app-view; }
 .view { display: grid; gap: 16px; }
 .section-heading, .view-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .view-heading h1, .section-heading h1 { margin-top: 3px; font-size: clamp(26px, 2.4vw, 34px); }
+::view-transition-old(app-view) { animation: view-out 160ms ease-in both; }
+::view-transition-new(app-view) { animation: view-in 220ms ease-out both; }
+@keyframes view-out { to { opacity: 0; transform: translateY(-4px); } }
+@keyframes view-in { from { opacity: 0; transform: translateY(5px); } }
+.progress-ring-value { transition: stroke-dashoffset .65s cubic-bezier(.2,.8,.2,1); }
+.today-ring-track { stroke: #343437; }
+.today-ring-progress { transition: stroke-dasharray .55s cubic-bezier(.2,.8,.2,1), filter .3s ease; }
+@property --p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(app-view),
+  ::view-transition-old(app-view),
+  ::view-transition-new(app-view) { animation: none !important; }
+  .habit:hover { transform: none; }
+}
 
 /* Header and app frame */
 header {
@@ -89,7 +115,7 @@ kbd { width: 19px; height: 19px; display: grid; place-items: center; border-radi
 .weekday { width: 42px; min-height: 66px; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 8px 4px; border-radius: 14px; color: var(--muted); font: 500 9px var(--mono); }
 .weekday.on { background: #fff; color: var(--ink); }
 .weekday:disabled { opacity: .35; cursor: default; }
-.dayring { width: 29px; height: 29px; position: relative; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(#3ddfa5 calc(var(--p)*1%), #333336 0); color: var(--text); font: 700 11px var(--body); }
+.dayring { width: 29px; height: 29px; position: relative; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(#3ddfa5 calc(var(--p)*1%), #333336 0); color: var(--text); font: 700 11px var(--body); transition: --p .55s cubic-bezier(.2,.8,.2,1); }
 .dayring::before { position: absolute; inset: 2.5px; border-radius: 50%; background: var(--bg); content: ''; }
 .weekday.on .dayring { background: conic-gradient(var(--ink) calc(var(--p)*1%), #ddd 0); color: var(--ink); }
 .weekday.on .dayring::before { background: #fff; }

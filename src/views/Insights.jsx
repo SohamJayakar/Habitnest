@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Icon, Ring, Streak } from '../components/ui.jsx';
+import { CountUp, Icon, Ring, Streak } from '../components/ui.jsx';
 import { START, TODAY, day, short, weekday } from '../lib/dates.js';
 import { COLORS, range, streakOf } from '../lib/habits.js';
 
@@ -79,12 +79,12 @@ export default function Insights({ habits, accent }) {
           <div className="completion-content">
             <div className="completion-ring">
               <Ring size={118} r={53} width={11} pct={current.pct} color={color} />
-              <div className="completion-pct num">{current.pct}<small>%</small></div>
+              <div className="completion-pct num"><CountUp value={current.pct} /><small>%</small></div>
             </div>
             <div className="completion-delta">
               {hasEarlier ? (
                 <>
-                  <div className="num" style={{ color: delta >= 0 ? COLORS.mint : COLORS.coral }}>{delta >= 0 ? '↗' : '↘'} {Math.abs(delta)} pts</div>
+                  <div className="num" style={{ color: delta >= 0 ? COLORS.mint : COLORS.coral }}>{delta >= 0 ? '↗' : '↘'} <CountUp value={Math.abs(delta)} /> pts</div>
                   <p>against the {label}<br />before</p>
                 </>
               ) : (
@@ -92,7 +92,7 @@ export default function Insights({ habits, accent }) {
               )}
             </div>
           </div>
-          <p className="completion-total"><b>{current.done}</b> done out of <b>{current.total}</b> due</p>
+          <p className="completion-total"><b><CountUp value={current.done} /></b> done out of <b><CountUp value={current.total} /></b> due</p>
         </section>
 
         <section className="card trend-card">
@@ -108,7 +108,7 @@ export default function Insights({ habits, accent }) {
           <div className="weekday-chart">
             {byWeekday.map((p, i) => (
               <div className="weekday-column" key={i}>
-                <span className="label">{p || '–'}</span>
+                <span className="label">{p ? <CountUp value={p} /> : '–'}</span>
                 <div className="vbar" style={{ '--c': p === high ? color : mix(color, 52) }}><i style={{ height: `${p}%` }} /></div>
                 <span className="label">{'MTWTFSS'[i]}</span>
               </div>
@@ -126,8 +126,8 @@ export default function Insights({ habits, accent }) {
                 <span className="ico"><Icon name={habit.icon} /></span>
                 <b>{habit.name}</b>
                 <span className="bar"><i style={{ width: `${pct}%` }} /></span>
-                <span className="rate">{pct}<small>%</small></span>
-                <span className="up" style={d < 0 ? { color: COLORS.coral } : undefined}>{d === null ? '–' : `${d >= 0 ? '↗' : '↘'} ${Math.abs(d)}`}</span>
+                <span className="rate"><CountUp value={pct} /><small>%</small></span>
+                <span className="up" style={d < 0 ? { color: COLORS.coral } : undefined}>{d === null ? '–' : <>{d >= 0 ? '↗' : '↘'} <CountUp value={Math.abs(d)} /></>}</span>
                 <Streak value={streakOf(habit)} />
               </button>
             ))}
@@ -142,7 +142,7 @@ export default function Insights({ habits, accent }) {
           <div className="time-stats">
             {times.map(({ t, pct }) => (
               <div key={t}>
-                <span className="num">{pct}<small>%</small></span>
+                <span className="num"><CountUp value={pct} /><small>%</small></span>
                 <div className="label">{t}</div>
               </div>
             ))}

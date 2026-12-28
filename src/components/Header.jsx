@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Icon, Ring, Streak } from './ui.jsx';
+import { CountUp, Icon, Ring, Streak } from './ui.jsx';
 import { TODAY } from '../lib/dates.js';
 import { COLORS, dueOn, isDone, perfectRun } from '../lib/habits.js';
 
@@ -34,7 +34,7 @@ export default function Header({ view, onView, habits, onAccent, onReset, onClea
       <div className="right">
         <div className="pill">
           <Ring size={26} r={10} width={4} pct={due.length ? (done / due.length) * 100 : 0} color="#fff" />
-          <b>{done}/{due.length}</b>today
+          <b><CountUp value={done} />/<CountUp value={due.length} /></b>today
         </div>
         <div className="pill" style={{ paddingLeft: 12 }}>
           <Streak value="" /><b>{perfectRun(habits)}</b>perfect days

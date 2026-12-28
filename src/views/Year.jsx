@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Icon, Streak } from '../components/ui.jsx';
+import { CountUp, Icon, Streak } from '../components/ui.jsx';
 import { MONTHS, TODAY, YEAR, day, key, short } from '../lib/dates.js';
 import { COLORS, checkins, isDone, isDue, longestStreak, perfectCount, perfectRun, range, streakOf } from '../lib/habits.js';
 
@@ -11,15 +11,29 @@ function useReplay() {
   const [progress, setProgress] = useState(1);
   useEffect(() => {
     if (!run) return undefined;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (preference.matches) {
+      setProgress(1);
+      return undefined;
+    }
     const started = performance.now();
     let frame;
+    const onPreferenceChange = (event) => {
+      if (!event.matches) return;
+      window.cancelAnimationFrame(frame);
+      setProgress(1);
+    };
+    preference.addEventListener('change', onPreferenceChange);
     const step = (now) => {
       const p = Math.max(0, Math.min((now - started) / 2600, 1));
       setProgress(p);
       if (p < 1) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      preference.removeEventListener('change', onPreferenceChange);
+    };
   }, [run]);
   return [progress, () => { setProgress(0); setRun((n) => n + 1); }];
 }
@@ -105,7 +119,7 @@ function Totals({ habits, one, color }) {
   const year = range(list, new Date(YEAR, 0, 1, 12), TODAY);
   const stats = one
     ? [['Current streak', streakOf(one), 'days'], ['Longest streak', longestStreak(one), 'days'], ['Days done', year.done, `of ${year.total} due`], ['Completion', year.pct, '% this year'], ['Check-ins', checkins(list), 'since the start']]
-    : [['Perfect days in a row', perfectRun(habits), 'right now'], ['Perfect days', perfectCount(habits), 'since the start'], ['Check-ins', checkins(habits).toLocaleString('en-US'), 'since the start'], ['Completion', year.pct, '% this year'], ['Longest streak', Math.max(0, ...habits.map(longestStreak)), 'days']];
+    : [['Perfect days in a row', perfectRun(habits), 'right now'], ['Perfect days', perfectCount(habits), 'since the start'], ['Check-ins', checkins(habits), 'since the start'], ['Completion', year.pct, '% this year'], ['Longest streak', Math.max(0, ...habits.map(longestStreak)), 'days']];
   const months = MONTHS.map((_, m) => range(list, new Date(YEAR, m, 1, 12), day(new Date(YEAR, m + 1, 1, 12), -1)).pct);
   return (
     <section className="card year-totals">
@@ -117,7 +131,7 @@ function Totals({ habits, one, color }) {
         {stats.map(([title, value, note]) => (
           <div key={title} className="year-stat">
             <span>{title}</span>
-            <div className="num">{value}<small>{note}</small></div>
+            <div className="num"><CountUp value={value} /><small>{note}</small></div>
           </div>
         ))}
       </div>
@@ -141,7 +155,7 @@ function Milestones({ habits }) {
   const stones = [['One week', best, 7, 'coral', 'flame'], ['Thirty days', best, 30, 'coral', 'flame'], ['One hundred days', best, 100, 'coral', 'flame'], ['500 check-ins', total, 500, 'sky', 'check'], ['1,000 check-ins', total, 1000, 'sky', 'check'], ['2,500 check-ins', total, 2500, 'sky', 'check'], ['25 perfect days', perfect, 25, 'mint', 'star'], ['100 perfect days', perfect, 100, 'mint', 'star']];
   return (
     <section className="card milestone-card">
-      <div className="milestone-total"><div className="label">Milestones</div><div className="num">{stones.filter(([, v, g]) => v >= g).length}<span> /8</span></div></div>
+      <div className="milestone-total"><div className="label">Milestones</div><div className="num"><CountUp value={stones.filter(([, v, g]) => v >= g).length} /><span> /8</span></div></div>
       <div className="milestone-grid">
         {stones.map(([title, value, goal, c, icon]) => {
           const got = value >= goal;
