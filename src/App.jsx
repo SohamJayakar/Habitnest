@@ -83,7 +83,8 @@ export default function App() {
   const changeView = useCallback((nextView) => {
     if (nextView === view) return;
     const update = () => flushSync(() => setView(nextView));
-    if (typeof document.startViewTransition === 'function') {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduceMotion && typeof document.startViewTransition === 'function') {
       document.startViewTransition(update);
     } else {
       setView(nextView);

@@ -47,10 +47,17 @@ h1, h2, .num, .hn { font-family: var(--head); font-weight: 700; letter-spacing: 
   initial-value: 0;
 }
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
   ::view-transition-group(app-view),
   ::view-transition-old(app-view),
-  ::view-transition-new(app-view) { animation-duration: 1ms; }
-  .progress-ring-value, .today-ring-progress, .dayring { transition: none !important; }
+  ::view-transition-new(app-view) { animation: none !important; }
+  .habit:hover { transform: none; }
 }
 
 /* Header and app frame */
