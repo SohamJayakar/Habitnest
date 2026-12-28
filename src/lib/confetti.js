@@ -1,6 +1,8 @@
 import { COLORS } from './habits.js';
 
 export function confetti() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
   const canvas = document.createElement('canvas');
   canvas.id = 'confetti';
   canvas.width = window.innerWidth;

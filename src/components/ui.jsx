@@ -8,7 +8,8 @@ export function CountUp({ value, className }) {
   useEffect(() => {
     const from = shownRef.current;
     const to = value;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || from === to) {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (preference.matches || from === to) {
       shownRef.current = to;
       setShown(to);
       return undefined;
@@ -17,6 +18,13 @@ export function CountUp({ value, className }) {
     const duration = 700;
     let frame;
     let started;
+    const onPreferenceChange = (event) => {
+      if (!event.matches) return;
+      window.cancelAnimationFrame(frame);
+      shownRef.current = to;
+      setShown(to);
+    };
+    preference.addEventListener('change', onPreferenceChange);
     const animate = (now) => {
       if (started === undefined) started = now;
       const progress = Math.min((now - started) / duration, 1);
@@ -29,7 +37,10 @@ export function CountUp({ value, className }) {
     };
 
     frame = window.requestAnimationFrame(animate);
-    return () => window.cancelAnimationFrame(frame);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      preference.removeEventListener('change', onPreferenceChange);
+    };
   }, [value]);
 
   return <span className={className ? `count-up ${className}` : 'count-up'}>{Math.round(shown).toLocaleString('en-US')}</span>;

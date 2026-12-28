@@ -11,15 +11,29 @@ function useReplay() {
   const [progress, setProgress] = useState(1);
   useEffect(() => {
     if (!run) return undefined;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (preference.matches) {
+      setProgress(1);
+      return undefined;
+    }
     const started = performance.now();
     let frame;
+    const onPreferenceChange = (event) => {
+      if (!event.matches) return;
+      window.cancelAnimationFrame(frame);
+      setProgress(1);
+    };
+    preference.addEventListener('change', onPreferenceChange);
     const step = (now) => {
       const p = Math.max(0, Math.min((now - started) / 2600, 1));
       setProgress(p);
       if (p < 1) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      preference.removeEventListener('change', onPreferenceChange);
+    };
   }, [run]);
   return [progress, () => { setProgress(0); setRun((n) => n + 1); }];
 }
