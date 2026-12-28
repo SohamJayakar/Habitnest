@@ -19,6 +19,3 @@ coverage/
 Thumbs.db
 .idea/
 .vscode/
-!.vscode/
-.vscode/*
-!.vscode/mcp.json

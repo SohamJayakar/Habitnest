@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import Header from './components/Header.jsx';
 import { Icon } from './components/ui.jsx';
 import Today from './views/Today.jsx';
@@ -79,7 +80,16 @@ export default function App() {
   const [toast, setToast] = useState({ title: '', text: '', show: false });
   const timer = useRef(null);
   const { habits, accent } = store;
-  useKeyboard(setView);
+  const changeView = useCallback((nextView) => {
+    if (nextView === view) return;
+    const update = () => flushSync(() => setView(nextView));
+    if (typeof document.startViewTransition === 'function') {
+      document.startViewTransition(update);
+    } else {
+      setView(nextView);
+    }
+  }, [view]);
+  useKeyboard(changeView);
   useMidnightRefresh();
 
   const notify = useCallback((title, text) => {
@@ -91,7 +101,7 @@ export default function App() {
   const setHabits = (next) => setStore((s) => ({ ...s, habits: next, hasStarted: s.hasStarted || next.length > 0 }));
   const startFresh = () => {
     setStore((s) => ({ ...s, hasStarted: true }));
-    setView('habits');
+    changeView('habits');
   };
 
   const setValue = (id, value) => {
@@ -112,12 +122,12 @@ export default function App() {
 
   const openDay = (d) => {
     setDate(d);
-    setView('today');
+    changeView('today');
   };
 
   return (
     <div id="stage">
-      <Header view={view} onView={setView} habits={habits}
+      <Header view={view} onView={changeView} habits={habits}
         onAccent={(a) => setStore((s) => ({ ...s, accent: a }))}
         onReset={() => setStore({ ...seed(), hasStarted: true })}
         onClear={() => setHabits(habits.map((h) => ({ ...h, log: {}, since: key(TODAY) })))} />
@@ -136,7 +146,7 @@ export default function App() {
           </section>
         ) : (
           <>
-            {view === 'today' && <Today habits={habits} date={date} onDate={setDate} onChange={setValue} onNew={() => setView('habits')} />}
+            {view === 'today' && <Today habits={habits} date={date} onDate={setDate} onChange={setValue} onNew={() => changeView('habits')} />}
             {view === 'habits' && <Habits habits={habits} onHabits={setHabits} notify={notify} />}
             {view === 'year' && <Year habits={habits} accent={accent} onOpen={openDay} />}
             {view === 'insights' && <Insights habits={habits} accent={accent} />}
