@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon, Streak } from '../components/ui.jsx';
 import { TODAY, day, fromKey, key, short } from '../lib/dates.js';
 import { COLORS, daysLabel, dueOn, isDone, range, streakOf } from '../lib/habits.js';
@@ -11,10 +11,29 @@ function HabitList({ habits, newId, onReorder, onDelete, onEdit, onNew }) {
   const [dragId, setDragId] = useState(null);
   const rows = useRef(null);
   const activePointer = useRef(null);
+  const previousPositions = useRef(null);
 
   useEffect(() => {
     if (newId && rows.current) rows.current.scrollTop = rows.current.scrollHeight;
   }, [newId]);
+
+  useLayoutEffect(() => {
+    const previous = previousPositions.current;
+    previousPositions.current = null;
+    if (!previous || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (const row of rows.current?.querySelectorAll('[data-habit-id]') ?? []) {
+      const before = previous.get(row.dataset.habitId);
+      if (!before) continue;
+      const after = row.getBoundingClientRect();
+      const x = before.left - after.left;
+      const y = before.top - after.top;
+      if (!x && !y) continue;
+      row.animate(
+        [{ transform: `translate(${x}px, ${y}px)` }, { transform: 'translate(0, 0)' }],
+        { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' },
+      );
+    }
+  }, [habits]);
 
   const moveDraggedHabit = (overRow, clientY) => {
     const active = activePointer.current;
@@ -28,6 +47,10 @@ function HabitList({ habits, newId, onReorder, onDelete, onEdit, onNew }) {
     if ((from < to && !after) || (from > to && after)) return;
     const next = [...habits];
     next.splice(to, 0, ...next.splice(from, 1));
+    previousPositions.current = new Map(
+      [...(rows.current?.querySelectorAll('[data-habit-id]') ?? [])]
+        .map((row) => [row.dataset.habitId, row.getBoundingClientRect()]),
+    );
     onReorder(next);
   };
 
