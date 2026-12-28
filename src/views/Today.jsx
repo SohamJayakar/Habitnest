@@ -43,9 +43,13 @@ function TodayRing({ due, date }) {
           {due.map((h, i) => {
             const on = isDone(h, date);
             return (
-              <circle key={h.id} cx="105" cy="105" r={r} stroke={on ? COLORS[h.color] : '#343437'}
-                strokeDasharray={`${Math.max(segment - 22, 4)} ${c}`} strokeDashoffset={-i * segment - 11} transform="rotate(-90 105 105)"
-                style={on ? { filter: `drop-shadow(0 0 7px ${COLORS[h.color]}99)` } : undefined} />
+              <g key={h.id} transform="rotate(-90 105 105)">
+                <circle className="today-ring-track" cx="105" cy="105" r={r} stroke="#343437"
+                  strokeDasharray={`${Math.max(segment - 22, 4)} ${c}`} strokeDashoffset={-i * segment - 11} />
+                <circle className="today-ring-progress" cx="105" cy="105" r={r} stroke={COLORS[h.color]}
+                  strokeDasharray={`${on ? Math.max(segment - 22, 4) : 0} ${c}`} strokeDashoffset={-i * segment - 11}
+                  style={on ? { filter: `drop-shadow(0 0 7px ${COLORS[h.color]}99)` } : undefined} />
+              </g>
             );
           })}
         </svg>
