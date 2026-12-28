@@ -1,5 +1,39 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ICONS } from '../lib/icons.js';
+
+export function CountUp({ value, className }) {
+  const [shown, setShown] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? value : 0);
+  const shownRef = useRef(shown);
+
+  useEffect(() => {
+    const from = shownRef.current;
+    const to = value;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || from === to) {
+      shownRef.current = to;
+      setShown(to);
+      return undefined;
+    }
+
+    const duration = 700;
+    let frame;
+    let started;
+    const animate = (now) => {
+      if (started === undefined) started = now;
+      const progress = Math.min((now - started) / duration, 1);
+      const eased = 1 - (1 - progress) ** 3;
+      const next = from + (to - from) * eased;
+      shownRef.current = next;
+      setShown(next);
+      if (progress < 1) frame = window.requestAnimationFrame(animate);
+      else shownRef.current = to;
+    };
+
+    frame = window.requestAnimationFrame(animate);
+    return () => window.cancelAnimationFrame(frame);
+  }, [value]);
+
+  return <span className={className ? `count-up ${className}` : 'count-up'}>{Math.round(shown).toLocaleString('en-US')}</span>;
+}
 
 export function Icon({ name, style }) {
   return <svg className="i" style={style} viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: ICONS[name] }} />;
@@ -9,7 +43,7 @@ export function Streak({ value, ...rest }) {
   return (
     <div className="streak" {...rest}>
       <Icon name="flame" />
-      {value}
+      {typeof value === 'number' ? <CountUp value={value} /> : value}
     </div>
   );
 }
