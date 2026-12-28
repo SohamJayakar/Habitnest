@@ -37,10 +37,19 @@ h1, h2, .num, .hn { font-family: var(--head); font-weight: 700; letter-spacing: 
 ::view-transition-new(app-view) { animation: view-in 220ms ease-out both; }
 @keyframes view-out { to { opacity: 0; transform: translateY(-4px); } }
 @keyframes view-in { from { opacity: 0; transform: translateY(5px); } }
+.progress-ring-value { transition: stroke-dashoffset .65s cubic-bezier(.2,.8,.2,1); }
+.today-ring-track { stroke: #343437; }
+.today-ring-progress { transition: stroke-dasharray .55s cubic-bezier(.2,.8,.2,1), filter .3s ease; }
+@property --p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(app-view),
   ::view-transition-old(app-view),
   ::view-transition-new(app-view) { animation-duration: 1ms; }
+  .progress-ring-value, .today-ring-progress, .dayring { transition: none !important; }
 }
 
 /* Header and app frame */
@@ -98,7 +107,7 @@ kbd { width: 19px; height: 19px; display: grid; place-items: center; border-radi
 .weekday { width: 42px; min-height: 66px; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 8px 4px; border-radius: 14px; color: var(--muted); font: 500 9px var(--mono); }
 .weekday.on { background: #fff; color: var(--ink); }
 .weekday:disabled { opacity: .35; cursor: default; }
-.dayring { width: 29px; height: 29px; position: relative; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(#3ddfa5 calc(var(--p)*1%), #333336 0); color: var(--text); font: 700 11px var(--body); }
+.dayring { width: 29px; height: 29px; position: relative; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(#3ddfa5 calc(var(--p)*1%), #333336 0); color: var(--text); font: 700 11px var(--body); transition: --p .55s cubic-bezier(.2,.8,.2,1); }
 .dayring::before { position: absolute; inset: 2.5px; border-radius: 50%; background: var(--bg); content: ''; }
 .weekday.on .dayring { background: conic-gradient(var(--ink) calc(var(--p)*1%), #ddd 0); color: var(--ink); }
 .weekday.on .dayring::before { background: #fff; }
